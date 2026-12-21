@@ -1723,6 +1723,7 @@ document.querySelector('#hero-offer-btn').onclick = showWholesale;
 document.querySelector('#calc-request').onclick = showWholesale;
 document.querySelector('#bx-request').onclick = showWholesale;
 document.querySelector('#tech-request').onclick = showWholesale;
+document.querySelector('#partnership')?.addEventListener('click', e => { e.preventDefault(); showWholesale(); });
 document.querySelector('#benefit-loyalty-open').onclick = () => document.querySelector('#loyalty').scrollIntoView({behavior: scrollBehavior()});
 document.querySelector('#loyalty-request').onclick = showWholesale;
 if(location.hash === '#opt') window.addEventListener('DOMContentLoaded',showWholesale);
