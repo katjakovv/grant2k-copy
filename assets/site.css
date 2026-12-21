@@ -81,5 +81,5 @@
 #loyalty .ly-platinum:before{background-image:linear-gradient(100deg,#7f9fd6,#b7cdf4 18%,#fff 26%,#c4c9f6 34%,#8f8fd0 50%,#b7cdf4 68%,#fff 76%,#c4c9f6 84%,#7f9fd6)}
 @keyframes ly-shine{from{background-position:200% 0}to{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){#loyalty .ly-card:before{animation:none}}
-#loyalty .ly-disc{color:#ff8a4d}
+#loyalty .ly-disc{color:var(--orange)}
 #loyalty .ly-disc span{color:#e3e6f0}
