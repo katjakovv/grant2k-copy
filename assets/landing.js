@@ -1720,6 +1720,7 @@ const showWholesale = () => {
 };
 document.querySelector('#wh-open').onclick = showWholesale;
 document.querySelector('#hero-offer-btn').onclick = showWholesale;
+document.querySelector('#bx-request').onclick = showWholesale;
 document.querySelector('#benefit-loyalty-open').onclick = () => {
   $('#info-body').innerHTML = `<h2 id="info-title">Условия программы лояльности</h2>
 <p><strong>Оптовая скидка до 10%</strong><br>Действует на заказы от 10 штук.</p>
