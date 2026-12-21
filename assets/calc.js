@@ -56,3 +56,24 @@
   root.querySelectorAll('input[name="calc-tool"]').forEach(r => r.addEventListener('change', calc));
   range.value = toRange(area.value); drawLayers(); calc();
 })();
+
+// Кнопка пробной партии на первом экране сразу отмечает галочку в форме
+(() => {
+  const host = document.querySelector('#crm-preview');
+  if (!host) return;
+  let want = null, auto = false;
+  function apply() {
+    if (want === null) return;
+    const box = [...host.querySelectorAll('input[type="checkbox"]')].find(i =>
+      ((i.labels && i.labels[0]) || i.closest('label') || i.parentElement).textContent.includes('пробная партия'));
+    if (!box) return;
+    if (want && !box.checked) { box.click(); auto = true; }
+    else if (!want && auto) { if (box.checked) box.click(); auto = false; }
+    want = null;
+  }
+  new MutationObserver(apply).observe(host, {childList: true, subtree: true});
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#hero-offer-btn, #wh-open, #calc-request, #bx-request, #loyalty-request');
+    if (b) { want = b.id === 'hero-offer-btn'; apply(); }
+  });
+})();

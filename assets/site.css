@@ -53,3 +53,33 @@
 #calc-opt{margin:0;font-weight:600}
 .calc-note{margin:0;color:var(--muted);font-size:var(--text-14);line-height:1.45}
 @media(max-width:800px){.calc-grid{grid-template-columns:1fr}.calc-card{padding:var(--space-24)}}
+
+.ly h2{margin:0 0 12px}
+.ly-lead{margin:0 0 32px;max-width:640px;color:var(--muted);font-size:var(--text-18)}
+.ly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-24)}
+.ly-card{background:var(--white);border-radius:18px;padding:var(--space-24);border-top:8px solid}
+.ly-silver{border-color:#a9adbc}.ly-gold{border-color:#d4a017}.ly-platinum{border-color:var(--ink)}
+.ly-card h3{margin:0 0 12px}
+.ly-disc{margin:0;color:var(--orange);font-weight:700;font-size:var(--text-22);line-height:1.25;min-height:2.5em}
+.ly-disc span{display:block;color:var(--muted);font-weight:400;font-size:var(--text-14)}
+.ly-how{margin:12px 0 16px;min-height:3em;line-height:1.5}
+.ly-card ul{margin:0;padding:16px 0 0 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.ly-note{margin:20px 0;color:var(--muted);font-size:var(--text-14)}
+@media(max-width:800px){.ly-grid{grid-template-columns:1fr}.ly-disc,.ly-how{min-height:0}}
+#loyalty.ly{background:var(--ink);color:var(--white);padding-block:64px}
+#loyalty h2{color:var(--white)}
+#loyalty .ly-lead,#loyalty .ly-disc span,#loyalty .ly-note{color:var(--how-step-text,#c9cddd)}
+#loyalty .ly-card{background:color-mix(in srgb,var(--white) 15%,transparent)}
+#loyalty .ly-platinum{border-color:var(--white)}
+#loyalty .ly-card h3{color:var(--white)}
+#loyalty .ly-card ul{border-color:color-mix(in srgb,var(--white) 18%,transparent)}
+@media(max-width:600px){#loyalty.ly{padding-block:48px}}
+#loyalty .ly-card{position:relative;overflow:hidden;border-top:0;padding-top:calc(var(--space-24) + 14px)}
+#loyalty .ly-card:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background-size:200% 100%;animation:ly-shine 4s linear infinite}
+#loyalty .ly-silver:before{background-image:linear-gradient(100deg,#9ea2a8,#b4b8be 35%,#e4e6e9 50%,#b4b8be 65%,#9ea2a8)}
+#loyalty .ly-gold:before{background-image:linear-gradient(100deg,#9a6f12,#e0b23a 18%,#fff3b8 26%,#d9a92b 34%,#9a6f12 50%,#e0b23a 68%,#fff3b8 76%,#d9a92b 84%,#9a6f12)}
+#loyalty .ly-platinum:before{background-image:linear-gradient(100deg,#7f9fd6,#b7cdf4 18%,#fff 26%,#c4c9f6 34%,#8f8fd0 50%,#b7cdf4 68%,#fff 76%,#c4c9f6 84%,#7f9fd6)}
+@keyframes ly-shine{from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){#loyalty .ly-card:before{animation:none}}
+#loyalty .ly-disc{color:#ff8a4d}
+#loyalty .ly-disc span{color:#e3e6f0}
