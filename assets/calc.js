@@ -48,6 +48,10 @@
   }
   new MutationObserver(fill).observe(host, {childList: true, subtree: true});
   q('#calc-request').addEventListener('click', () => { pending = summary; fill(); });
+  const task = document.querySelector('#tech-task');
+  document.querySelector('#tech-request')?.addEventListener('click', () => {
+    pending = 'Нужна консультация технолога. ' + task.value.trim(); fill();
+  });
   range.addEventListener('input', () => { area.value = fromRange(range.value); calc(); });
   area.addEventListener('input', () => { if (area.value > 0) range.value = toRange(Math.min(MAX, area.value)); calc(); });
   area.addEventListener('change', () => { area.value = Math.min(MAX, Math.max(1, Math.round(area.value) || 1)); calc(); });
@@ -73,7 +77,7 @@
   }
   new MutationObserver(apply).observe(host, {childList: true, subtree: true});
   document.addEventListener('click', e => {
-    const b = e.target.closest('#hero-offer-btn, #wh-open, #calc-request, #bx-request, #loyalty-request');
+    const b = e.target.closest('#hero-offer-btn, #wh-open, #calc-request, #bx-request, #loyalty-request, #tech-request');
     if (b) { want = b.id === 'hero-offer-btn'; apply(); }
   });
 })();

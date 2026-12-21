@@ -83,3 +83,12 @@
 @media(prefers-reduced-motion:reduce){#loyalty .ly-card:before{animation:none}}
 #loyalty .ly-disc{color:var(--orange)}
 #loyalty .ly-disc span{color:#e3e6f0}
+.tc-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-32);align-items:center;background:var(--white);border-radius:24px;padding:var(--space-32)}
+.tc-pic img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.tc-body h2{margin:0 0 16px}
+.tc-lead{margin:0 0 24px;color:var(--muted);font-size:var(--text-18);line-height:1.5}
+.tc-body label{display:block;margin:0 0 8px;font-weight:600}
+.tc-body textarea{display:block;width:100%;box-sizing:border-box;padding:14px 16px;margin:0 0 16px;border:1px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
+@media(max-width:800px){.tc-card{grid-template-columns:1fr;padding:var(--space-24);gap:var(--space-24)}.tc-pic img{max-width:260px}}
+.tc-pic{position:relative}
+.tc-pic .tc-photo{max-width:100%;border-radius:16px}
