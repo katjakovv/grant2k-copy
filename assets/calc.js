@@ -26,13 +26,28 @@
     const a = Math.min(MAX, Math.max(1, Number(area.value) || 1));
     const loss = LOSS[root.querySelector('input[name="calc-tool"]:checked').value];
     let kits = 0;
+    const lines = [];
     q('#calc-out').innerHTML = [...layers.querySelectorAll('select')].map(s => {
       const m = M[s.dataset.m], kg = a * m.rate * ((m.total ? m.total[s.value] : m.use * Number(s.value)) / m.dft) / 1000 * (1 + loss / 100), n = Math.ceil(kg / m.kit);
       kits += n;
+      lines.push(`${m.name}: слоёв ${s.value}, ${num(kg)} кг, комплектов по ${m.kit.toLocaleString('ru-RU')} кг: ${n}`);
       return `<li><span>${m.name}</span><strong>${num(kg)} кг</strong><em>комплектов по ${m.kit.toLocaleString("ru-RU")} кг: ${n}</em></li>`;
     }).join('');
-    q('#calc-opt').hidden = kits < 10;
+    q('#calc-opt').textContent = kits < 10 ? 'От 10 комплектов доступны оптовые цены и статус «Серебро».' : 'Вам доступны скидка за опт и статус «Серебро».';
+    const tool = root.querySelector('input[name="calc-tool"]:checked').nextElementSibling.textContent;
+    summary = [`Расчёт с сайта. Площадь: ${num(a)} м². Система: ${sys.options[sys.selectedIndex].text}. Нанесение: ${tool}.`, ...lines].join('\n');
   }
+  // Переносим расчёт в поле комментария формы Битрикс24, не затирая то, что человек написал сам
+  const host = document.querySelector('#crm-preview');
+  let summary = '', pending = '', filled = '';
+  function fill() {
+    const field = pending && host.querySelector('.b24-form-field-text textarea');
+    if (!field || (field.value && field.value !== filled)) return;
+    field.value = filled = pending; pending = '';
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  new MutationObserver(fill).observe(host, {childList: true, subtree: true});
+  q('#calc-request').addEventListener('click', () => { pending = summary; fill(); });
   range.addEventListener('input', () => { area.value = fromRange(range.value); calc(); });
   area.addEventListener('input', () => { if (area.value > 0) range.value = toRange(Math.min(MAX, area.value)); calc(); });
   area.addEventListener('change', () => { area.value = Math.min(MAX, Math.max(1, Math.round(area.value) || 1)); calc(); });
