@@ -1720,6 +1720,7 @@ const showWholesale = () => {
 };
 document.querySelector('#wh-open').onclick = showWholesale;
 document.querySelector('#hero-offer-btn').onclick = showWholesale;
+document.querySelector('#calc-request').onclick = showWholesale;
 document.querySelector('#bx-request').onclick = showWholesale;
 document.querySelector('#benefit-loyalty-open').onclick = () => {
   $('#info-body').innerHTML = `<h2 id="info-title">Условия программы лояльности</h2>

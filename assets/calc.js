@@ -1,0 +1,43 @@
+(() => {
+  const root = document.querySelector('#calc'); if (!root) return;
+  const q = s => root.querySelector(s);
+  // rate, dft: теоретический расход из технических описаний; use: толщина слоя по умолчанию; kit: кг в комплекте
+  const M = {
+    p211: {name: 'Грунт УниЭпокс 211', rate: 250, dft: 100, use: 80, kit: 2.74},
+    p222: {name: 'Грунт-эмаль ИП 222', rate: 115, dft: 40, use: 40, kit: 2.19},
+    mat: {name: 'Грунт-эмаль ИП 222 матовая', rate: 115, dft: 40, use: 40, kit: 2.19},
+    p232: {name: 'Эмаль PUR 232', rate: 240, dft: 100, use: 60, kit: 2.04},
+    // у «Ковки» толщина задана для всего покрытия: 90 мкм в два слоя, 120 мкм в три
+    kovka: {name: 'Грунт-эмаль «Ковка»', rate: 200, dft: 90, total: {2: 90, 3: 120}, kit: 1.67}
+  };
+  const S = {
+    s222: [['p222', 2]], smat: [['mat', 2]], s232: [['p211', 1], ['p232', 1]],
+    s211_222: [['p211', 1], ['p222', 1]], s211: [['p211', 2]], skovka: [['kovka', 2]]
+  };
+  const LOSS = {brush: 10, roller: 15, spray: 35}; // предварительно, подтвердить у технолога
+  const MAX = 5000, range = q('#calc-range'), area = q('#calc-area'), sys = q('#calc-system'), layers = q('#calc-layers');
+  const fromRange = v => Math.round(Math.pow(MAX, v / 1000));
+  const toRange = a => Math.round(1000 * Math.log(a) / Math.log(MAX));
+  const num = v => v.toLocaleString('ru-RU', {maximumFractionDigits: 1});
+  function drawLayers() {
+    layers.innerHTML = S[sys.value].map(([k, n]) => `<label>Слоёв: ${M[k].name}<select data-m="${k}">${(M[k].total ? [2, 3] : [1, 2, 3]).map(i => `<option${i === n ? ' selected' : ''}>${i}</option>`).join('')}</select></label>`).join('');
+  }
+  function calc() {
+    const a = Math.min(MAX, Math.max(1, Number(area.value) || 1));
+    const loss = LOSS[root.querySelector('input[name="calc-tool"]:checked').value];
+    let kits = 0;
+    q('#calc-out').innerHTML = [...layers.querySelectorAll('select')].map(s => {
+      const m = M[s.dataset.m], kg = a * m.rate * ((m.total ? m.total[s.value] : m.use * Number(s.value)) / m.dft) / 1000 * (1 + loss / 100), n = Math.ceil(kg / m.kit);
+      kits += n;
+      return `<li><span>${m.name}</span><strong>${num(kg)} кг</strong><em>комплектов по ${m.kit.toLocaleString("ru-RU")} кг: ${n}</em></li>`;
+    }).join('');
+    q('#calc-opt').hidden = kits < 10;
+  }
+  range.addEventListener('input', () => { area.value = fromRange(range.value); calc(); });
+  area.addEventListener('input', () => { if (area.value > 0) range.value = toRange(Math.min(MAX, area.value)); calc(); });
+  area.addEventListener('change', () => { area.value = Math.min(MAX, Math.max(1, Math.round(area.value) || 1)); calc(); });
+  sys.addEventListener('change', () => { drawLayers(); calc(); });
+  layers.addEventListener('change', calc);
+  root.querySelectorAll('input[name="calc-tool"]').forEach(r => r.addEventListener('change', calc));
+  range.value = toRange(area.value); drawLayers(); calc();
+})();

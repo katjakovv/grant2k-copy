@@ -30,3 +30,26 @@
 .bx-markets img[src*="market-vi"]{transform:scale(1.3333)}
 @media(max-width:1000px){.bx-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.bx-card.bx-main{grid-template-columns:1fr}.bx-photo{height:190px;min-height:0}.bx-body{padding:var(--space-24)}}
+.calc h2{margin:0 0 24px}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-24);align-items:start}
+.calc-card{background:var(--white);border-radius:18px;padding:var(--space-32);display:grid;gap:20px}
+.calc label{display:grid;gap:8px;font-weight:600}
+.calc-area{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:16px;align-items:center}
+.calc-area input[type=range]{accent-color:var(--orange);width:100%}
+.calc input[type=number],.calc select{font:inherit;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);width:100%}
+#calc-layers{display:grid;gap:16px}
+.calc fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.calc legend{font-weight:600;margin-bottom:8px}
+.calc fieldset label{position:relative}
+.calc fieldset input{position:absolute;opacity:0}
+.calc fieldset span{display:block;padding:12px 18px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.calc fieldset input:checked+span{border-color:var(--orange);background:var(--surface-selected)}
+.calc fieldset input:focus-visible+span{outline:2px solid var(--orange);outline-offset:2px}
+.calc-result h3{margin:0}
+#calc-out{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+#calc-out li{display:grid;gap:2px;border-bottom:1px solid var(--line);padding-bottom:16px}
+#calc-out strong{font-size:var(--text-34);color:var(--orange);line-height:1.2}
+#calc-out em{font-style:normal;color:var(--muted)}
+#calc-opt{margin:0;font-weight:600}
+.calc-note{margin:0;color:var(--muted);font-size:var(--text-14);line-height:1.45}
+@media(max-width:800px){.calc-grid{grid-template-columns:1fr}.calc-card{padding:var(--space-24)}}
