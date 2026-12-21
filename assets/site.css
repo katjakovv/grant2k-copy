@@ -105,3 +105,28 @@
 .ly-nav{display:none}
 @media(max-width:800px){#loyalty .ly-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-12);scrollbar-width:none}#loyalty .ly-grid::-webkit-scrollbar{display:none}#loyalty .ly-card{flex:0 0 86%;scroll-snap-align:start}#loyalty .ly-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}#loyalty .ly-nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#loyalty .ly-nav button:disabled{opacity:.35;cursor:default}}
 #buy .bx-ask strong{color:var(--orange-strong)}
+#tech.tc{padding-block:0}
+#calc.calc{padding-bottom:48px}
+@media(max-width:800px){#calc.calc{padding-bottom:32px}}
+.objects-sec.ob-sec{padding-top:48px}
+@media(max-width:800px){.objects-sec.ob-sec{padding-top:32px}}
+.obx{margin-top:var(--space-24)}
+.obx-tabs{display:flex;gap:var(--space-8);overflow-x:auto;scrollbar-width:none;margin-bottom:var(--space-16)}
+.obx-tabs button{flex:none;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font:600 var(--text-15)/1.2 Okta,Arial,sans-serif;cursor:pointer}
+.obx-tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.obx .obx-card{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin:0;background:var(--white);border-radius:24px;overflow:hidden}
+.obx .obx-photo{display:block;width:100%;height:480px;padding:0;border:0;cursor:zoom-in;touch-action:pan-y}
+.obx .obx-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.obx-body{padding:var(--space-32);display:flex;flex-direction:column;align-items:flex-start}
+.obx-body h3{margin:0 0 20px;font:700 var(--text-24)/1.25 Unbounded,Arial,sans-serif}
+.obx-body dl{margin:0 0 var(--space-16)}
+.obx-body dt{color:var(--muted);font-size:var(--text-13);margin:0 0 4px}
+.obx-body dd{margin:0 0 16px;line-height:1.5}
+.obx-body .btn{margin-top:auto}
+.obx-thumbs{position:relative;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:var(--space-16)}
+.obx-thumbs button{flex:0 0 118px;height:84px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer;opacity:.7}
+.obx-thumbs button[aria-current="true"]{border-color:var(--orange);opacity:1}
+.obx-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.obx-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}
+#obx-pos{color:var(--muted)}
+@media(max-width:800px){.obx .obx-card{grid-template-columns:1fr}.obx .obx-photo{height:auto;aspect-ratio:4/3}.obx-body{padding:var(--space-24);min-height:390px}.obx-thumbs{display:none}}
