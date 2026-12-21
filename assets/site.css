@@ -8,3 +8,4 @@
 #main .hero .hero-copy>.hero-b2b{max-width:fit-content;margin:0 0 16px;color:var(--ink)}@media(max-width:600px){#main .hero .hero-copy>.hero-b2b{margin-bottom:10px}}
 @media(max-width:600px){#main .hero .hero-copy>.hero-b2b{max-width:none;margin:0 0 8px;padding:0;background:none;color:var(--white);font-size:var(--text-12);font-weight:400;opacity:.85}}
 #main .hero .hero-copy .actions #hero-consult,#main .hero .hero-grid>.actions #hero-consult{background:transparent;border:1px solid var(--white);color:var(--white);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}#main .hero #hero-quiz{display:none!important}
+#benefits .bnf-card.bnf-loyal{border:3px solid var(--orange);background:var(--surface-selected)}

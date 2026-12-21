@@ -1720,6 +1720,16 @@ const showWholesale = () => {
 };
 document.querySelector('#wh-open').onclick = showWholesale;
 document.querySelector('#hero-offer-btn').onclick = showWholesale;
+document.querySelector('#benefit-loyalty-open').onclick = () => {
+  $('#info-body').innerHTML = `<h2 id="info-title">Условия программы лояльности</h2>
+<p><strong>Оптовая скидка до 10%</strong><br>Действует на заказы от 10 штук.</p>
+<p><strong>Три уровня лояльности</strong><br>Уровень зависит от частоты и объёма заказов.</p>
+<p><strong>Дополнительная скидка 3% или 5%</strong><br>Предоставляется по программе лояльности помимо скидки за объём.</p>
+<p class="note">Программа распространяется только на GRANT2K и только при заказе напрямую у производителя.</p>
+<button type="button" class="btn" id="loyalty-request" style="margin-top:16px">Оставить заявку</button>`;
+  $('#loyalty-request').onclick = () => { $('#info').close(); showWholesale(); };
+  openDialog($('#info'));
+};
 if(location.hash === '#opt') window.addEventListener('DOMContentLoaded',showWholesale);
 window.addEventListener('b24:form:send:success', event => {
   if (String(event.detail?.object?.identification?.id) !== '7') return;
