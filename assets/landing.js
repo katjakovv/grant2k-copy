@@ -1719,6 +1719,7 @@ const showWholesale = () => {
   landingGoal('wholesale_form_open');
 };
 document.querySelector('#wh-open').onclick = showWholesale;
+document.querySelector('#hero-offer-btn').onclick = showWholesale;
 if(location.hash === '#opt') window.addEventListener('DOMContentLoaded',showWholesale);
 window.addEventListener('b24:form:send:success', event => {
   if (String(event.detail?.object?.identification?.id) !== '7') return;
