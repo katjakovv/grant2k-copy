@@ -96,3 +96,11 @@
 @media(max-width:800px){.tc-pic .tc-badge{width:84px;padding:7px 10px}}
 @media(max-width:800px){#catalog .catalog-help{display:none}#applications .catalog-pick{display:grid;grid-template-columns:1fr;gap:var(--space-12);padding:var(--space-12)}#applications .cp-intro{padding:var(--space-24);color:var(--white)}#applications .cp-intro h3,#applications .cp-intro p:not(.cp-eyebrow){color:var(--white)}#applications .cp-intro .cp-eyebrow{color:var(--orange)}#applications .cp-list{padding:0}}
 @media(max-width:800px){#applications .catalog-pick{margin-top:var(--space-24);background:var(--white);border-radius:24px}#applications .cp-intro{background:var(--ink);border-radius:18px}#applications .cp-intro h3{font:700 var(--text-24)/1.25 Unbounded,Arial,sans-serif;margin:0}#applications .cp-intro p:not(.cp-eyebrow){margin:var(--space-12) 0 0}#applications .cp-list{display:grid;gap:var(--space-8)}#applications .cp-list button{display:flex;justify-content:space-between;align-items:center;gap:var(--space-12);min-height:56px;padding:var(--space-8) var(--space-16);background:var(--paper);color:var(--ink);border:0;border-radius:14px;font:600 var(--text-16)/1.3 Okta,Arial,sans-serif;text-align:left}}
+#tech .tc-card{background:var(--ink);color:var(--white)}
+#tech .tc-body h2,#tech .tc-body label{color:var(--white)}
+#tech .tc-lead{color:var(--line)}
+#tech .tc-body textarea{background:color-mix(in srgb,var(--white) 12%,transparent);border-color:color-mix(in srgb,var(--white) 30%,transparent);color:var(--white)}
+#tech .tc-body textarea::placeholder{color:var(--on-dark-text)}
+#tech .tc-body textarea:focus{border-color:var(--orange);outline:0}
+.ly-nav{display:none}
+@media(max-width:800px){#loyalty .ly-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-12);scrollbar-width:none}#loyalty .ly-grid::-webkit-scrollbar{display:none}#loyalty .ly-card{flex:0 0 86%;scroll-snap-align:start}#loyalty .ly-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}#loyalty .ly-nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#loyalty .ly-nav button:disabled{opacity:.35;cursor:default}}

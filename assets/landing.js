@@ -1775,3 +1775,15 @@ catalogServices.init();
 
 // Pure matrix function is exposed for repeatable local verification, without network requests.
 window.grantPrototype={result,products,quizOptions};
+
+(() => {
+  const grid = document.querySelector('#loyalty .ly-grid'), count = document.querySelector('#ly-count');
+  if (!grid || !count) return;
+  const prev = document.querySelector('#ly-prev'), next = document.querySelector('#ly-next'), cards = [...grid.children];
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const index = () => grid.scrollLeft >= grid.scrollWidth - grid.clientWidth - 2 ? cards.length - 1 : Math.round(grid.scrollLeft / step());
+  const update = () => { const i = index(); count.textContent = `${i + 1} / ${cards.length}`; prev.disabled = i === 0; next.disabled = i === cards.length - 1; };
+  const go = d => grid.scrollTo({left: (index() + d) * step(), behavior: scrollBehavior()});
+  prev.onclick = () => go(-1); next.onclick = () => go(1);
+  grid.addEventListener('scroll', update, {passive: true}); update();
+})();
