@@ -104,3 +104,4 @@
 #tech .tc-body textarea:focus{border-color:var(--orange);outline:0}
 .ly-nav{display:none}
 @media(max-width:800px){#loyalty .ly-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-12);scrollbar-width:none}#loyalty .ly-grid::-webkit-scrollbar{display:none}#loyalty .ly-card{flex:0 0 86%;scroll-snap-align:start}#loyalty .ly-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}#loyalty .ly-nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#loyalty .ly-nav button:disabled{opacity:.35;cursor:default}}
+#buy .bx-ask strong{color:var(--orange-strong)}

@@ -1719,7 +1719,8 @@ const showWholesale = () => {
   landingGoal('wholesale_form_open');
 };
 document.querySelector('#wh-open').onclick = showWholesale;
-document.querySelector('#hero-offer-btn').onclick = showWholesale;
+document.querySelector('#hero-offer-btn').onclick = () => document.querySelector('#buy').scrollIntoView({behavior: scrollBehavior()});
+document.querySelector('#hero-consult').addEventListener('click', e => { e.preventDefault(); document.querySelector('#tech').scrollIntoView({behavior: scrollBehavior()}); });
 document.querySelector('#calc-request').onclick = showWholesale;
 document.querySelector('#bx-request').onclick = showWholesale;
 document.querySelector('#tech-request').onclick = showWholesale;

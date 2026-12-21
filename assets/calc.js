@@ -60,7 +60,7 @@
   range.value = toRange(area.value); drawLayers(); calc();
 })();
 
-// Кнопка пробной партии на первом экране сразу отмечает галочку в форме
+// Кнопка в блоке «Где купить» сразу отмечает в форме пробную партию
 (() => {
   const host = document.querySelector('#crm-preview');
   if (!host) return;
@@ -77,6 +77,6 @@
   new MutationObserver(apply).observe(host, {childList: true, subtree: true});
   document.addEventListener('click', e => {
     const b = e.target.closest('#hero-offer-btn, #wh-open, #calc-request, #bx-request, #loyalty-request, #tech-request');
-    if (b) { want = b.id === 'hero-offer-btn'; apply(); }
+    if (b) { want = b.id === 'bx-request'; apply(); }
   });
 })();
