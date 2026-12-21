@@ -247,10 +247,6 @@ function catalog(){
       <span class="pc-body"><span class="pc-type">${esc(catalogType[p.id])}</span><strong class="pack-name">${esc(catalogShort[p.id])}</strong><span class="pc-finish">${esc(catalogFinish[p.id])}</span>
       <span class="pack-foot"><span class="shade-summary"><span aria-hidden="true">${dots}</span>${esc(shades)}</span><span class="pack-arrow" aria-hidden="true"></span></span></span></button>`;
   }).join('');
-  if(filter==='Все'){
-    grid.insertAdjacentHTML('beforeend','<article class="catalog-help"><h3>Не знаете, что выбрать?</h3><p>Ответьте на несколько вопросов — покажем материал или систему для вашей задачи.</p><button type="button" class="btn">Подобрать покрытие</button></article>');
-    grid.querySelector('.catalog-help button').onclick=e=>{answers={};quizPreset=null;history=[];quizStep='material';quizReset();startAttempt();renderQuiz();openDialog($('#quiz'));$('#quiz').addEventListener('close',()=>{if(e.target.isConnected)e.target.focus({preventScroll:true})},{once:true})};
-  }
   $$('.product-card',grid).forEach(card=>card.onclick=()=>detail(card.dataset.product));
   if(selected)renderDetail();
 }
@@ -1506,7 +1502,7 @@ function msRender(){
   const body=$('#ms-body'),list=sysVisible().slice().reverse();
   body.innerHTML=`<p class="ms-sub">Хранится в этом браузере, без регистрации</p>`+
    (list.length?`<div class="ms-list">${list.map(msCard).join('')}</div>`:`<div class="ms-empty"><p class="ms-empty-title">В избранном пока пусто</p></div>`)+
-   `<div class="ms-quiz-more"><p>Нужно покрытие для другой задачи?</p><button type="button" class="ms-quiz-btn ms-quiz">Подобрать покрытие</button></div>`+
+   ''+
    (sysPending?`<div class="ms-toast" role="status"><span>Удалено из избранного</span><button type="button" class="ms-undo">Отменить</button></div>`:'<div class="ms-toast-live" role="status"></div>');
   const quiz=$('.ms-quiz',body);if(quiz)quiz.onclick=()=>{$('#my-systems').close();answers={};history=[];quizStep='material';quizPreset=null;quizReset();startAttempt();renderQuiz();if(!$('#quiz').open)openDialog($('#quiz'))};
   $$('.ms-card',body).forEach(card=>{const s=sysRead().find(x=>x.id===card.dataset.id);
@@ -1596,7 +1592,7 @@ function qzLinkRender(){
     const a=L.answers,title=a.material?'Система покрытия для '+(qzMatGen[a.material]||'вашей задачи'):'Система покрытия';
     body.innerHTML=`<span class="qz-badge">По ссылке</span><h2 id="quiz-title" tabindex="-1">${esc(title).replace(/(^|\s)(и|для|в|на|с|по)\s/g,'$1$2&nbsp;')}</h2>
       ${systemSteps(ids,'link')}
-      <div class="qz-foot qz-actions"><div class="qz-act-row"><button type="button" class="btn qz-dealer">${ids.length>1?'Купить комплект':'Купить'}</button><div class="qz-save"${sysOK?'':' hidden'}><button type="button" class="qz-save-btn" aria-pressed="false">В избранное</button></div><button type="button" class="qz-share qz-link-quiz">Подобрать покрытие</button></div><p class="qz-saved" aria-live="polite"></p><p class="qz-link-note">Без регистрации: избранное хранится в этом браузере</p></div>`;
+      <div class="qz-foot qz-actions"><div class="qz-act-row"><button type="button" class="btn qz-dealer">${ids.length>1?'Купить комплект':'Купить'}</button><div class="qz-save"${sysOK?'':' hidden'}><button type="button" class="qz-save-btn" aria-pressed="false">В избранное</button></div></div><p class="qz-saved" aria-live="polite"></p><p class="qz-link-note">Без регистрации: избранное хранится в этом браузере</p></div>`;
     $('.qz-dealer',body).onclick=()=>goBuy(ids,{...a});
     $('.qz-save-btn',body).onclick=()=>{const items=qzLinkItems();if(sysExists(items)){openMySystems();return}const r=sysSave({items,answers:{...a}},'link');qzLinkSave(r==='saved'||r==='exists'?'':r)};
     $$('[data-link-product]',body).forEach(b=>b.onclick=()=>{const id=b.dataset.linkProduct;$('#quiz').close();openProduct(id)});
