@@ -280,57 +280,9 @@ function productShopLinks(product, className){
   }).join('');
 }
 function cdBuy(p){
-  // Катя 26.11: одна кнопка «Купить» — в окне сразу и маркетплейсы, и магазины; рядом «В избранное»
-  return `<a class="cd-purchase" href="#buy" role="button" data-dealer-product="${p.id}">Купить</a>${sysOK?`<button type="button" class="cd-save" aria-pressed="false">${favLabel(false)}</button>`:''}`;
+  // Катя 26.11: одна кнопка «Купить» — в окне сразу и маркетплейсы, и магазины
+  return `<a class="cd-purchase" href="#buy" role="button" data-dealer-product="${p.id}">Купить</a>`;
 }
-function cdItems(p){return [{product:p.id}]}
-function cdSaveState(msg){
-  const panel=$('#product-detail');if(!panel)return;const p=products.find(x=>x.id===panel.dataset.tone);
-  const b=$('.cd-save',panel),note=$('.cd-saved',panel);if(!p)return;
-  if(!b){note.innerHTML='';return}
-  const items=cdItems(p),saved=!!items&&(sysExists(items)||(p.id==='232'&&sysExists(cdPair(items))));
-  b.innerHTML=favLabel(saved);b.setAttribute('aria-pressed',String(saved));b.classList.toggle('is-saved',saved);
-  note.innerHTML=favNote(msg,saved,'cd-ms');
-  const ms=$('.cd-ms',note);if(ms)ms.onclick=()=>openMySystems();
-  cdPrimerState();
-}
-// Claude, шаг 15: предложение грунта и «Система собрана» (ТЗ 8.3; Miro «Каталог · попап «Сохранить выбор»» 2 и 3)
-// В каталоге нет сведений об основании, поэтому грунт предлагаем только к PUR 232; для ИП 222 потребность зависит от основания (ТЗ 2)
-const cdPrimerOff=new Set(); // «Не нужно» — до перезагрузки страницы
-const cdPair=items=>[{product:'211'},...items];
-function cdPrimerState(){
-  const panel=$('#product-detail');if(!panel)return;const box=$('.cd-primer',panel);if(!box)return;
-  const p=products.find(x=>x.id===panel.dataset.tone),items=cdItems(p);
-  const show=(html,mode)=>{box.innerHTML=html;box.hidden=!html;panel.classList.toggle('has-primer',!!html);box.dataset.mode=mode||''};
-  if(!sysOK||!items)return show('');
-  const pic=id=>`<span class="cp-pic"><img loading="lazy" src="${catalogPhoto({id})}" alt=""></span>`;
-  if(p.id==='232'){
-    const pair=cdPair(items);
-    if(sysExists(pair))return show(`<p class="cp-title"><span class="cp-ok" aria-hidden="true"><span class="icon-check"></span></span>Грунт и эмаль в избранном</p>
-      <ol class="cp-list"><li>${pic('211')}<span>Грунт УниЭпокс 211</span></li><li>${pic('232')}<span>Эмаль PUR 232</span></li></ol>
-      <div class="cp-acts"><button type="button" class="cp-ask">Купить оба</button><button type="button" class="cp-open">Открыть избранное</button></div>`,'done');
-    if(sysExists(items)&&!cdPrimerOff.has(sysSig(items)))return show(`<p class="cp-title">Под эту эмаль нужен грунт</p>
-      <div class="cp-offer">${pic('211')}<div class="cp-name"><strong>УниЭпокс 211</strong><span>Эпоксидный грунт под PUR 232</span></div>
-      <div class="cp-btns"><button type="button" class="cp-add">+ Добавить в избранное</button><button type="button" class="cp-no">Не нужно</button></div></div>`,'offer');
-    return show('');
-  }
-  if(p.id==='211'&&sysExists(items))return show(`<p class="cp-title">Грунт в избранном. Какой финиш нанести сверху?</p>
-    <div class="cp-acts"><button type="button" class="cp-finish">Подобрать финиш</button></div>`,'finish');
-  show('');
-}
-document.addEventListener('click',e=>{
-  const t=e.target.closest('.cd-primer button');if(!t)return;
-  const panel=$('#product-detail'),p=products.find(x=>x.id===panel?.dataset.tone);if(!p)return;const items=cdItems(p);
-  if(t.classList.contains('cp-add')&&items){
-    // запись «эмаль» превращается в систему из двух материалов, грунт первым
-    const pair=cdPair(items),k=sysSig(items),list=sysRead(),i=list.findIndex(s=>sysValid(s)&&sysSig(s.items)===k&&s.id!==sysPending?.rec.id);
-    if(!sysExists(pair)&&i>=0){list[i]={...list[i],items:pair,savedAt:new Date().toISOString()};if(!sysWrite(list)){cdSaveState('error');return}}
-    sysChanged();sysPulse();$('.cd-primer .cp-open',panel)?.focus({preventScroll:true});
-  }else if(t.classList.contains('cp-no')){cdPrimerOff.add(sysSig(items));cdPrimerState();panel.querySelector('.cd-apply details summary')?.focus({preventScroll:true})}
-  else if(t.classList.contains('cp-open'))openMySystems();
-  else if(t.classList.contains('cp-ask'))goBuy(['211','232']);
-  else if(t.classList.contains('cp-finish')){answers={};quizPreset=null;history=[];quizStep='material';quizReset();startAttempt();renderQuiz();openDialog($('#quiz'))}
-});
 const productDocs={"211": [["ТО", "Техническое описание", "assets/211.pdf", "PDF, 0,4 МБ"], ["ДС", "Декларация о соответствии", "assets/211-ds.pdf", "PDF, 0,9 МБ"], ["ПБ", "Паспорт безопасности", "assets/211-pb.pdf", "PDF, 1,4 МБ"], ["СГР", "Свидетельство о госрегистрации", "assets/211-sgr.pdf", "PDF, 4,9 МБ"]], "232": [["ТО", "Техническое описание", "assets/232.pdf", "PDF, 0,3 МБ"], ["ДС", "Декларация о соответствии", "assets/232-ds.pdf", "PDF, 0,5 МБ"], ["ПБ", "Паспорт безопасности", "assets/232-pb.pdf", "PDF, 1,4 МБ"], ["СГР", "Свидетельство о госрегистрации", "assets/232-sgr.pdf", "PDF, 5,6 МБ"]], "222": [["ТО", "Техническое описание", "assets/222.pdf", "PDF, 0,3 МБ"], ["ДС", "Декларация о соответствии", "assets/222-ds.pdf", "PDF, 0,5 МБ"], ["ПБ", "Паспорт безопасности", "assets/222-pb.pdf", "PDF, 1,4 МБ"], ["СГР", "Свидетельство о госрегистрации", "assets/222-sgr.pdf", "PDF, 1,7 МБ"]], "mat": [["ТО", "Техническое описание", "assets/mat.pdf", "PDF, 0,3 МБ"], ["ДС", "Декларация о соответствии", "assets/222-ds.pdf", "PDF, 0,5 МБ"], ["ПБ", "Паспорт безопасности", "assets/mat-pb.pdf", "PDF, 1,4 МБ"], ["СГР", "Свидетельство о госрегистрации", "assets/222-sgr.pdf", "PDF, 1,7 МБ"]], "kovka": [["ТО", "Техническое описание", "assets/kovka.pdf", "PDF, 0,6 МБ"], ["ДС", "Декларация о соответствии", "assets/kovka-ds.pdf", "PDF, 0,5 МБ"], ["СГР", "Свидетельство о госрегистрации", "assets/kovka-sgr.pdf", "PDF, 1,0 МБ"]]};
 function docTiles(id){const list=productDocs[id]||[];return list.length?`<ul class="doc-tiles">${list.map(([abbr,name,href,meta])=>`<li><a class="doc-tile" href="${esc(href)}" target="_blank" rel="noopener"><span class="doc-abbr" aria-hidden="true">${esc(abbr)}</span><span class="doc-name">${esc(name)}<small>${esc(meta)}</small></span></a></li>`).join('')}</ul>`:''}
 function technicalGroups(product){
@@ -380,15 +332,12 @@ function renderDetail(origin){
     <div class="cd-info"><header class="cd-head"><small>${kind}</small><h3 id="detail-title">${title}</h3><p>${esc(p.description.split('. ')[0].replace(/\.$/,'')+'.')}</p></header>
     <p class="cd-specline">${esc([p.pack,area,spec.kit&&spec.kit.charAt(0).toLowerCase()+spec.kit.slice(1)].filter(Boolean).join(' · '))}</p>
     <dl class="cd-specs"><div><dt>Фасовка</dt><dd>${esc(p.pack)}</dd></div><div><dt>Площадь</dt><dd>${area?esc(area):'уточняется'}${condition?`<small>${['222','mat'].includes(p.id)?'в ':''}${esc(condition)}</small>`:''}</dd></div><div><dt>В комплекте</dt><dd>${esc(spec.kit)}</dd></div></dl>
-    <div class="catalog-buy-frame"><div class="cd-buy">${cdBuy(p)}</div><p class="cd-saved" role="status"></p></div><div class="cd-apply" id="cd-apply">${technicalGroups(p)}${productDocs[p.id]?`<details class="cd-docs"><summary>Документы</summary>${docTiles(p.id)}</details>`:`<a class="catalog-pdf" href="${esc(p.pdf)}" download>Техническое описание · PDF</a>`}</div><section class="cd-primer" aria-live="polite" hidden></section></div></div>`;
+    <div class="catalog-buy-frame"><div class="cd-buy">${cdBuy(p)}</div></div><div class="cd-apply" id="cd-apply">${technicalGroups(p)}${productDocs[p.id]?`<details class="cd-docs"><summary>Документы</summary>${docTiles(p.id)}</details>`:`<a class="catalog-pdf" href="${esc(p.pdf)}" download>Техническое описание · PDF</a>`}</div></div></div>`;
   $('.pd-body',pdDialog).replaceChildren(panel);
   if(!pdDialog.open){pdReturn=document.activeElement;pdDialog.showModal();landingGoal('product_view',{product:p.id,...(origin||controlContext())})}
   pdDialog.scrollTop=0;
   const close=panel.querySelector('.catalog-close');
   close.onclick=()=>pdDialog.close();
-  panel.addEventListener('click',e=>{const b=e.target.closest('.cd-save');if(!b||b.disabled)return;const items=cdItems(p);if(!items)return;
-    if(b.getAttribute('aria-pressed')==='true'){openMySystems();return}const r=sysSave({items,answers:{}},'catalog');cdSaveState(r==='saved'||r==='exists'?'':r)});
-  cdSaveState();
   pdDialog.focus({preventScroll:true});
 }
 const tabs=$$('.filter');
@@ -438,14 +387,6 @@ function updateMobileBar(){mobileBar.hidden=document.querySelector('.hero').getB
 window.addEventListener('scroll',updateMobileBar,{passive:true});
 window.addEventListener('resize',updateMobileBar);
 updateMobileBar();
-// Quiz follows the supplied matrix. No hammer option for outdoor equipment.
-let answers={},history=[],quizStep='material',quizPreset=null; // quizPreset — направление из карточки «Применения» (Claude, шаг 2)
-const labels={steel:'Сталь или чугун',zinc:'Оцинковка или алюминий',concrete:'Бетон',wood:'Дерево',home:'Дом и участок',tech:'Прицепы и техника',equipment:'Металлоизделия и оборудование',inside:'Только внутри помещения',outside:'На улице или и там, и там',gloss:'Глянец',satin:'Полуглянец',matte:'Матовое',hammer:'Молотковый'};
-function quizOptions(){if(quizStep==='material')return quizPreset&&quizPreset!=='home'?['steel','zinc']:['steel','zinc','concrete','wood'];if(quizStep==='object')return ['concrete','wood'].includes(answers.material)?['home']:['home','tech','equipment'];if(quizStep==='location')return ['inside','outside'];if(quizStep==='finish')return answers.object==='equipment'?['gloss','satin','matte']:['gloss','satin','matte','hammer'];return []}
-function nextStep(){if(!answers.material)return'material';if(!answers.object)return'object';if(answers.object==='equipment'&&!answers.location)return'location';if(answers.material==='wood'||answers.location==='inside')return'result';if(!answers.finish)return'finish';return'result'}
-function result(a=answers){if(a.location==='inside')return {ids:['211'],title:'УниЭпокс 211 · 2 слоя',why:'Для металлоизделий и оборудования только внутри помещения исходная схема предусматривает два слоя грунта. Блеск в этой ветке не уточняется.'};if(a.material==='wood')return{ids:['222','mat'],title:'Грунт-эмаль ИП 222 · 2 слоя',why:'Для дерева в исходной таблице предусмотрен единый результат: полуглянцевая или матовая грунт-эмаль 222 в два слоя.'};if(a.finish==='gloss')return{ids:['211','232'],title:'УниЭпокс 211, затем PUR 232',why:'Сначала эпоксидный грунт, затем глянцевая эмаль.'};if(a.finish==='hammer'&&a.object!=='equipment')return{ids:['kovka'],title:'Ковка · 2 слоя',why:'Исходная схема предусматривает грунт-эмаль с молотковым эффектом в два слоя. Для детских площадок применимость требует отдельной проверки.'};if(a.finish==='satin')return a.material==='zinc'?{ids:['211','222','mat'],title:'УниЭпокс 211, затем ИП 222',why:'Для оцинковки или алюминия схема включает отдельный грунт и полуглянцевую либо матовую грунт-эмаль 222.'}:{ids:['222','mat'],title:'Грунт-эмаль ИП 222 · 2 слоя',why:'Нанесите выбранную грунт-эмаль в два слоя.'};return{ids:[],title:'Нужна консультация',why:'Для этого сочетания нет готовой схемы. Уточните задачу у производителя.'}}
-// Claude, шаг 12: подбор по ТЗ, раздел 4 — «шаг N из M», исполнение ИП 222, шаг цвета, результат «Система покрытия»
-
 let lastControl = null;
 document.addEventListener('click', event => {
   lastControl = event.target.closest('button,a,[role="button"]');
@@ -455,24 +396,7 @@ document.addEventListener('click', event => {
 function controlContext(control = lastControl) {
   const block = control?.closest('dialog,section,header,footer,nav,[id="catalog-mobile-actions"]');
   return {block:block?.id || block?.classList[0] || block?.tagName.toLowerCase() || 'page',
-    button:control?.id || control?.dataset.designId || control?.dataset.quizObject || control?.textContent.trim().slice(0,70) || 'unknown'};
-}
-let attempt = null;
-function startAttempt() {
-  attempt = {id:crypto.randomUUID(),origin:controlContext(),step:null,finished:false,sequence:0};
-  landingGoal('quiz_start',{attempt:attempt.id,...attempt.origin,task:quizPreset || 'unspecified'});
-}
-function quizTracking() {
-  if (!attempt || attempt.step === quizStep) return;
-  attempt.step = quizStep;
-  const context = {attempt:attempt.id,...attempt.origin};
-  if (quizStep === 'result') {
-    if (!attempt.finished) {
-      attempt.finished = true;
-      const ids=result().ids.filter(id=>!qzAlt() || id==='211' || id===answers.variant);
-      landingGoal('quiz_result',{...context,products:ids.join('+') || 'consultation'});
-    }
-  } else landingGoal('quiz_step',{...context,question:quizStep,step:qzPath().indexOf(quizStep)+1});
+    button:control?.id || control?.dataset.designId || control?.textContent.trim().slice(0,70) || 'unknown'};
 }
 function photoInfo(button) {
   const figure=button.closest('figure');
@@ -560,109 +484,6 @@ function linkGoal(event) {
 document.addEventListener('click',linkGoal,true);
 document.addEventListener('auxclick',linkGoal,true);
 
-let quizChoice=null;
-function quizReset(){attempt=null;qzOrigin=null;qzAsking=null;quizChoice=null}
-const qzVariant={'222':'Полуглянцевое','mat':'Матовое'};
-const qzName=id=>catalogType[id]+' '+productTitles[id][1];
-function qzAlt(a=answers){const r=result(a);return r.ids.includes('222')&&r.ids.includes('mat')}
-function qzFinish(a=answers){const r=result(a);if(r.ids.includes('232'))return'232';if(r.ids.includes('kovka'))return'kovka';if(r.ids.includes('222'))return qzAlt(a)?(a.variant||null):'222';return null}
-function qzNext(){const s=nextStep();if(s!=='result')return s;if(qzAlt()&&!answers.variant)return'variant';return'result'}
-// M считаем по фактической ветке; ещё не данные ответы — по самой частой ветке, после ответа счёт пересчитывается
-function qzPath(){const a={...answers};a.material??='steel';a.object??=(quizPreset||'home');
-  const p=['material'];if(!quizPreset)p.push('object');
-  if(a.object==='equipment'){p.push('location');a.location??='outside'}
-  if(a.location!=='inside'&&a.material!=='wood'){p.push('finish');a.finish??='gloss'}
-  if(a.material==='wood'&&qzAlt(a)){p.push('variant');a.variant??='222'}
-  return p}
-function qzHead(){
-  const path=qzPath(),M=path.length,res=quizStep==='result',N=res?M:path.indexOf(quizStep)+1;
-  $('#quiz-progress').textContent=res?'Подбор покрытия · результат':`Подбор покрытия · шаг ${N} из ${M}`;
-  $('#quiz-bar').innerHTML=res?'<i class="on"></i>'.repeat(3):path.map((_,i)=>`<i${i<N?' class="on"':''}></i>`).join('');
-  $('#quiz-back-top').hidden=res||!history.length;
-  const sheet=quizStep==='result';
-  $('#quiz').classList.toggle('qz-sheet',sheet);$('#quiz').classList.toggle('has-result',res);
-}
-function qzBack(){
-  const prev=history.pop();if(!prev)return;
-  answers=prev.answers;quizStep=prev.step;quizChoice=prev.chosen??null;
-  renderQuiz();
-}
-const qzMatGen={steel:'стали и чугуна',zinc:'оцинковки и алюминия',concrete:'бетона',wood:'дерева'};
-function qzTitle(){return 'Система покрытия для '+(qzMatGen[answers.material]||'вашей задачи')}
-function qzTrail(){
-  const a=answers,parts=[labels[a.material],labels[a.object],a.location&&labels[a.location]];
-  parts.push(a.variant?(a.variant==='mat'?'Матовое':'Полуглянец'):a.finish&&labels[a.finish]);
-  return parts.filter(Boolean).join(' · ');
-}
-function systemSteps(ids,source){
-  const pair=ids.length===2 && ids[0]==='211';
-  const glossPair=pair && ids[1]==='232';
-  const finish={'211':'грунт','232':'глянцевая эмаль','222':'полуглянцевая грунт-эмаль',mat:'матовая грунт-эмаль',kovka:'молотковая грунт-эмаль'};
-  const intro=glossPair?'<p class="system-intro">Два продукта, два шага: <b>грунт защищает металл</b>, <b>эмаль даёт цвет и блеск</b>.</p>':'';
-  const cards=ids.map((id,i)=>{
-    const p=products.find(product=>product.id===id);
-    const rawArea=productSpecs[id].area;
-    const area=typeof rawArea==='string'?rawArea.split(' по ')[0].split(' общей толщиной')[0].replace('8,5 или 9,2','8,5–9,2'):'';
-    const label=pair?(i?'Затем ':'Сначала ')+finish[id]:'Покрытие в два слоя';
-    const type=p.kind.replace(/ (?:грунт|эмаль|грунт-эмаль)$/i,'');
-    return `<li class="system-step">${pair?`<span class="system-number" aria-hidden="true">${i+1}</span>${i===0?'<span class="system-rail" aria-hidden="true"></span>':''}`:''}
-      <h3 class="system-label">${esc(label)}</h3>
-      <article class="system-card"><button type="button" class="system-open" data-${source}-product="${id}" aria-label="Подробнее о материале: ${esc(qzName(id))}">
-      <span class="system-pic"><img loading="lazy" src="${catalogPhoto(p)}" alt=""></span>
-      <span><strong class="system-name">${esc(qzName(id))}</strong><span class="system-meta">${esc(type)} · ${esc(p.pack.replace(' / ','–'))}</span>${area?`<span class="system-area" title="${esc(rawArea)}">${esc(area)}</span>`:''}</span>
-      <span class="icon-chevron system-next" aria-hidden="true"></span></button></article></li>`;
-  });
-  return intro+`<ol class="system-steps${pair?' is-pair':''}">${cards.join('')}</ol>`;
-}
-function qzResult(body){
-  const r=result();
-  if(!r.ids.length){body.innerHTML=`<h2 id="quiz-title">${esc(r.title)}</h2><p class="qz-chain">${esc(qzTrail())}</p><p class="qz-why">${esc(r.why)}</p><div class="actions"><a class="btn" href="tel:88001015239">Позвонить производителю</a></div>`;return}
-  const fin=qzFinish(),ids=qzAlt()?r.ids.filter(id=>id==='211'||id===answers.variant):r.ids;
-  body.innerHTML=`<h2 id="quiz-title">${esc(qzTitle()).replace(/(^|\s)(и|для|в|на|с|по)\s/g,'$1$2&nbsp;')}</h2>
-    ${systemSteps(ids,'result')}
-    <div class="qz-foot qz-actions"><div class="qz-act-row"><button type="button" class="btn qz-dealer">${ids.length>1?'Купить комплект':'Купить'}</button><div class="qz-save"><button type="button" class="qz-save-btn" aria-pressed="false">В избранное</button></div></div><p class="qz-saved" aria-live="polite"></p></div>
-    `;
-  $('.qz-dealer',body).onclick=()=>goBuy(ids,{...answers});
-  qzSaveBind(body);
-  $$('[data-result-product]',body).forEach(b=>b.onclick=()=>{const id=b.dataset.resultProduct;$('#quiz').close();openProduct(id)});
-}
-function renderQuiz(){
-  const body=$('#quiz-body'),titles={material:'Какая поверхность?',object:'Что красите?',location:'Где будет стоять?',finish:'Какой блеск или эффект?',variant:'Какое исполнение ИП 222?'};
-  body.onclick=null;qzHead();quizTracking();
-  if(quizStep==='result')qzResult(body);
-  else{
-    const trail=qzTrail(),opts=quizStep==='variant'?['222','mat']:quizOptions(),label=v=>quizStep==='variant'?qzVariant[v]:labels[v];
-    const intro=quizStep==='variant'?'Полуглянцевая или матовая грунт-эмаль — нужна только одна.':trail?'':'Несколько вопросов — и подходящий материал или последовательность покрытий.';
-    body.innerHTML=`<h2 id="quiz-title">${titles[quizStep]}</h2>${intro?`<p class="qz-sub">${esc(intro)}</p>`:''}<div class="quiz-options">${opts.map(v=>`<button type="button" class="quiz-option" data-answer="${v}" aria-pressed="${quizChoice===v}"><span>${label(v)}</span><span class="qz-check icon-check" aria-hidden="true"></span></button>`).join('')}</div>`;
-    const next = $('#quiz .qz-continue');
-    next.disabled = quizChoice === null;
-    const options = $$('[data-answer]',body);
-    for (const option of options) {
-      option.onclick = () => {
-        quizChoice = option.dataset.answer;
-        for (const item of options) item.setAttribute('aria-pressed', String(item === option));
-        next.disabled = false;
-      };
-    }
-    next.onclick = () => {
-      const v = quizChoice;
-      if (v === null) return;
-      if(attempt) landingGoal('quiz_answer',{attempt:attempt.id,question:quizStep,answer:v,sequence:++attempt.sequence});
-      history.push({step:quizStep,answers:{...answers},chosen:v});
-      answers[quizStep]=v;
-      if(quizStep==='finish'&&(v==='satin'||v==='matte')){
-        answers.finish='satin';
-        answers.variant=v==='matte'?'mat':'222';
-      }
-      if(quizStep==='material'&&quizPreset&&!answers.object)answers.object=quizPreset;
-      quizChoice=null;quizStep=qzNext();
-      renderQuiz();
-    };
-  }
-  qzHead();
-  $('#quiz-title').setAttribute('tabindex','-1');$('#quiz-title').focus({preventScroll:true});$('#quiz-body').scrollTop=0;
-}
-$('#quiz-back-top').onclick=qzBack;
 function openDocuments(selection) {
   const panel = $('#docs-selection');
   panel.hidden = !selection;
@@ -683,10 +504,6 @@ function openDocuments(selection) {
 }
 $('#benefit-docs-open').onclick = () => openDocuments(true);
 if ($('#ft-docs')) $('#ft-docs').onclick = () => openDocuments(false);
-$$('[data-quiz]').forEach(b=>b.onclick=()=>{
-  if(b.closest('#nav')){ $('#nav').classList.remove('open');$('.menu-toggle').setAttribute('aria-expanded','false');$('.menu-toggle').focus() }
-  answers={};history=[];quizStep='material';quizPreset=null;quizReset();startAttempt();renderQuiz();openDialog($('#quiz'))});
-$$('[data-quiz-object]').forEach(b=>b.onclick=()=>{answers={};history=[];quizStep='material';quizPreset=b.dataset.quizObject;quizReset();startAttempt();renderQuiz();openDialog($('#quiz'))});
 // Claude, шаг 2: «До / После» в карточках применения и синхронизация вкладок с каруселью
 (()=>{const sec=$('#applications');if(!sec)return;
  $$('.app-photo',sec).forEach(ph=>$$('[data-ba]',ph).forEach(b=>b.onclick=()=>{if(ph.dataset.state!==b.dataset.ba)landingGoal('before_after',{example:ph.closest('.app-card').id,state:b.dataset.ba});ph.dataset.state=b.dataset.ba;$$('[data-ba]',ph).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
@@ -1353,9 +1170,6 @@ function daStep2(body){
   }
   ta.oninput=()=>{da.text=ta.value;$('.da-copied',body).textContent='';updateMailLinks()};
   updateMailLinks();
-  if(da.req.save&&sysOK){const r=sysSave(da.req.save,'quiz');const n=document.createElement('p');n.className='da-saved';n.setAttribute('role','status');
-    n.innerHTML=r==='saved'||r==='exists'?favIcon(true,16)+' Комплект в избранном · <button type="button" class="da-ms">Открыть <span class="icon-chevron" aria-hidden="true"></span></button>':r==='full'?'В избранном уже 20 позиций — комплект не добавлен. Запрос можно отправить.':'';
-    if(n.innerHTML){$('.da-addr',body).after(n);const m=$('.da-ms',n);if(m)m.onclick=openMySystems}}
   $('.da-copy',body).onclick=async()=>{const st=$('.da-copied',body);
     try{await navigator.clipboard.writeText(ta.value);st.textContent='Текст скопирован'}
     catch{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch{}st.textContent=ok?'Текст скопирован':'Текст выделен — скопируйте его вручную'}};
@@ -1392,7 +1206,6 @@ function openProductRequest(product,point=null){
 function openSystemRequest(ids,fin,ans,point=null){
   const items=ids.map((id,i)=>`${i+1}) ${daLower[id]}${id===fin?', цвет уточню':''}`);
   openDealerRequest({ids,label:'Ваша система',line:ids.map(id=>productTitles[id][1]).join(' + '),cta:'Запросить комплект',
-    save:{items:ids.map(product=>({product})),answers:ans||{}},
     text:'Здравствуйте! Хочу заказать систему GRANT2K: '+items.join('; ')+'. Подскажите, пожалуйста, наличие, возможность колеровки, фасовку, цену и срок поставки.'},point);
 }
 // Катя 26.11: «Купить» не открывает отдельное окно, а ведёт в раздел «Где купить» с картой.
@@ -1425,7 +1238,7 @@ function buyFocusPaint(){
 }
 let buyAttempt=null;
 function goBuy(ids,answers){
-  buyAttempt=lastControl?.closest('#quiz') && attempt?.finished ? attempt.id : null;
+  buyAttempt=null;
   landingGoal('where_to_buy_click',{where:controlContext().block,product:ids?.join('+') || 'unspecified',...(buyAttempt?{attempt:buyAttempt}:{})});
   buyFocus=ids&&ids.length?[...ids]:null;buyFocusAnswers=answers||{};buyFocusPaint();
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -1435,226 +1248,14 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-dealer-product]');if(!a)return;
   e.preventDefault();goBuy([a.dataset.dealerProduct]);
 });
-// Claude, шаг 14: сохранение систем в этом браузере, «Система» в шапке, «Мои системы» (ТЗ, разделы 3, 6, 10)
-const SYS_KEY='grant2k.systems.v2',SYS_MAX=20;
-const sysOK=(()=>{try{localStorage.setItem(SYS_KEY+'.test','1');localStorage.removeItem(SYS_KEY+'.test');return true}catch{return false}})();
-let sysPending=null; // удалённая, но ещё не стёртая запись: {rec,index,timer}
-function sysRead(){if(!sysOK)return [];try{const d=JSON.parse(localStorage.getItem(SYS_KEY)||'{"version":2,"systems":[]}');if(!Array.isArray(d.systems))return [];
-  const clean=d.systems.filter(s=>!Array.isArray(s?.items)||!s.items.some(it=>it&&Object.hasOwn(it,'colour')));
-  if(clean.length!==d.systems.length)sysWrite(clean);
-  return clean}catch{return []}}
-function sysWrite(list){if(!sysOK)return false;try{localStorage.setItem(SYS_KEY,JSON.stringify({version:2,systems:list}));return true}catch{return false}}
-// запись с неизвестным товаром не показываем и не считаем, но и не стираем
-const sysValid=s=>Array.isArray(s?.items)&&s.items.length>0&&s.items.every(it=>products.some(p=>p.id===it.product));
-const sysSig=items=>items.map(it=>it.product).sort().join('-');
-function sysVisible(){return sysRead().filter(s=>sysValid(s)&&s.id!==sysPending?.rec.id)}
-function sysFromQuiz(){const r=result(),fin=qzFinish(),ids=qzAlt()?r.ids.filter(id=>id==='211'||id===answers.variant):r.ids;
-  return {ids,fin,items:ids.map(product=>({product})),answers:{...answers}}}
-function sysExists(items){const k=sysSig(items);return sysVisible().some(s=>sysSig(s.items)===k)}
-function sysSave(sys,source){
-  if(!sysOK)return 'off';
-  if(sysExists(sys.items))return 'exists';
-  if(sysVisible().length>=SYS_MAX)return 'full';
-  const list=sysRead();list.push({id:'s_'+Date.now(),savedAt:new Date().toISOString(),source,answers:sys.answers||{},items:sys.items});
-  if(!sysWrite(list))return 'error';
-  sysChanged();sysPulse();return 'saved';
-}
-// Катя 26.11: «Мои системы» стали «Избранным» — в шапке сердце со счётчиком вместо значка-банки
-const FAV_PATH='M12 20.3s-7.3-4.4-9.1-9C1.6 7.9 3.7 4.6 7.1 4.6c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.5 3.3 4.2 6.7-1.8 4.6-9.1 9-9.1 9z';
-const favIcon=(filled,size=20)=>`<svg class="fav-ico" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="${FAV_PATH}" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-const favLabel=saved=>favIcon(saved)+(saved?'В избранном':'В избранное');
-// подпись под кнопкой: cls — класс кнопки-ссылки, которая открывает избранное
-function favNote(msg,saved,cls,errTail=''){
-  return msg==='full'?`В избранном уже 20 позиций — удалите лишние в <button type="button" class="${cls}">«Избранном»</button>`
-    :msg==='error'?'Не получилось добавить в избранное в этом браузере.'+errTail
-    :saved?`Добавлено в избранное · <button type="button" class="${cls}">Открыть <span class="icon-chevron" aria-hidden="true"></span></button>`:'';
-}
-function sysPillUpdate(){const b=$('#sys-pill');if(!b)return;const n=sysVisible().length;b.hidden=!n;
-  b.innerHTML=favIcon(n>0,24)+(n?`<span class="fav-label">Избранное</span><span class="sys-badge" aria-hidden="true">${n}</span>`:'');b.classList.toggle('has-fav',n>0);b.title='Избранное';
-  b.setAttribute('aria-label',n?`Избранное: ${n}`:'Избранное: пока пусто')}
-function sysPulse(){const b=$('#sys-pill');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;b.classList.remove('is-pulse');void b.offsetWidth;b.classList.add('is-pulse');b.addEventListener('animationend',()=>b.classList.remove('is-pulse'),{once:true})}
-function sysChanged(){sysPillUpdate();if(qzLink&&$('#quiz').open)qzLinkSave();cdSaveState();if($('#quiz').open&&quizStep==='result')qzSaveState();if($('#my-systems').open)msRender()}
-// кнопка «Сохранить» в результате подбора
-function qzSaveState(msg){
-  const box=$('#quiz-body .qz-save');if(!box)return;const b=$('button',box),note=$('#quiz-body .qz-saved');
-  if(!sysOK){box.hidden=true;return}
-  const saved=sysExists(sysFromQuiz().items);
-  b.innerHTML=favLabel(saved);b.setAttribute('aria-pressed',String(saved));b.classList.toggle('is-saved',saved);
-  note.innerHTML=favNote(msg,saved,'qz-ms',' Купить можно и без этого.');
-  const ms=$('.qz-ms',note);if(ms)ms.onclick=()=>openMySystems();
-}
-function qzSaveBind(body){
-  const box=$('.qz-save',body);if(!box)return;
-  $('button',box).onclick=()=>{if(qzChanged()){qzAsk('save');return}if(sysExists(sysFromQuiz().items)){openMySystems();return}const r=sysSave(sysFromQuiz(),'quiz');qzSaveState(r==='saved'||r==='exists'?'':r)};
-  qzSaveState();
-}
-// «Мои системы»
-const msMat={steel:'сталь и чугун',zinc:'оцинковка и алюминий',concrete:'бетон',wood:'дерево'};
-const msObj={home:'Дом и участок',tech:'Прицепы и техника',equipment:'Металлоизделия и оборудование'};
-function msTitle(s){const a=s.answers||{};return a.object||a.material?[msObj[a.object],msMat[a.material]].filter(Boolean).join(' · '):s.items.length>1?'Грунт и эмаль':qzName(s.items[0].product)}
-function msCard(s){
-  const line=s.items.map(it=>qzName(it.product)).join(' + '),title=msTitle(s);
-  return `<article class="ms-card" data-id="${esc(s.id)}"><div class="ms-pics" aria-hidden="true">${s.items.map(it=>`<img loading="lazy" src="${catalogPhoto({id:it.product})}" alt="">`).join('')}</div>
-    <div class="ms-info"><h3>${esc(title)}</h3>${line!==title?`<p class="ms-line ms-items">${s.items.map(it=>`<span>${esc(qzName(it.product)).replace(/ (\S+)$/,'&nbsp;$1')}</span>`).join('')}</p>`:''}</div>
-    <div class="ms-acts"><button type="button" class="ms-buy">${s.items.length>1?'Купить комплект':'Купить'}</button><button type="button" class="ms-open">Подробнее</button><button type="button" class="ms-del" aria-label="Удалить из избранного: ${esc(title)}" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></article>`;
-}
-function msRender(){
-  const body=$('#ms-body'),list=sysVisible().slice().reverse();
-  body.innerHTML=`<p class="ms-sub">Хранится в этом браузере, без регистрации</p>`+
-   (list.length?`<div class="ms-list">${list.map(msCard).join('')}</div>`:`<div class="ms-empty"><p class="ms-empty-title">В избранном пока пусто</p></div>`)+
-   ''+
-   (sysPending?`<div class="ms-toast" role="status"><span>Удалено из избранного</span><button type="button" class="ms-undo">Отменить</button></div>`:'<div class="ms-toast-live" role="status"></div>');
-  const quiz=$('.ms-quiz',body);if(quiz)quiz.onclick=()=>{$('#my-systems').close();answers={};history=[];quizStep='material';quizPreset=null;quizReset();startAttempt();renderQuiz();if(!$('#quiz').open)openDialog($('#quiz'))};
-  $$('.ms-card',body).forEach(card=>{const s=sysRead().find(x=>x.id===card.dataset.id);
-    $('.ms-open',card).onclick=()=>msOpen(s);
-    $('.ms-buy',card).onclick=()=>goBuy(s.items.map(it=>it.product),s.answers);
-    $('.ms-del',card).onclick=()=>msDelete(s)});
-  const undo=$('.ms-undo',body);if(undo)undo.onclick=msUndo;
-}
-function msFinalize(){if(!sysPending)return;clearTimeout(sysPending.timer);const id=sysPending.rec.id;sysPending=null;sysWrite(sysRead().filter(s=>s.id!==id));sysPillUpdate()}
-function msDelete(s){msFinalize();sysPending={rec:s,timer:setTimeout(()=>{msFinalize();if($('#my-systems').open)msRender()},5000)};sysPillUpdate();msRender();$('.ms-undo',$('#ms-body'))?.focus()}
-function msUndo(){if(!sysPending)return;clearTimeout(sysPending.timer);const id=sysPending.rec.id;sysPending=null;sysPillUpdate();msRender();$(`.ms-card[data-id="${CSS.escape(id)}"] .ms-del`,$('#ms-body'))?.focus()}
-function msOpen(s){
-  // Claude, шаг 15: система из каталога (без ответов подбора) открывается карточкой товара
-  if(s.source==='catalog'||!s.answers?.material){const it=s.items.find(x=>x.product!=='211')||s.items[0];$('#my-systems').close();selectTab('Все',it.product);return}
-  const a={...(s.answers||{})};answers={};quizPreset=null;quizReset();
-  // восстановить путь подбора, чтобы «Назад» вёл по шагам этой системы
-  Object.assign(answers,a);const path=qzPath();history=[];let partial={};
-  for(const step of path){history.push({step,answers:{...partial},chosen:a[step]??null});partial[step]=a[step]}
-  answers=a;quizStep=a.material?'result':'material';
-  qzOrigin=quizStep==='result'?{id:s.id,items:s.items.map(it=>({...it}))}:null;
-  $('#my-systems').close();renderQuiz();if(!$('#quiz').open)openDialog($('#quiz'));
-}
-function openMySystems(){msRender();const d=$('#my-systems');if(!d.open){lastFocus=document.activeElement;d.showModal()}$('#ms-title').focus({preventScroll:true})}
-$('#my-systems').addEventListener('close',()=>{msFinalize()});
-$('#sys-pill').onclick=openMySystems;
-addEventListener('storage',e=>{if(e.key===SYS_KEY||e.key===null)sysChanged()});
-sysPillUpdate();
-// Claude, шаг 16: ссылка на систему, экран «по ссылке», случаи Б и В (ТЗ 7, 10; Miro «Подбор · по ссылке», «особый случай Б/В»)
-var qzOrigin=null,qzAsking=null,qzLink=null;
-const LINK_KEYS=['material','object','location','finish','variant'];
-const linkEnc=v=>encodeURIComponent(String(v)).replace(/-/g,'%2D').replace(/\./g,'%2E');
-function sysLink(items,ans={}){
-  const u=new URL(location.origin+location.pathname);
-  let q='s='+items.map(it=>linkEnc(it.product)).join('-');
-  const a=LINK_KEYS.map(k=>ans[k]).filter(Boolean);if(a.length)q+='&a='+a.map(linkEnc).join('.');
-  return u.href+'?'+q;
-}
-function sysShareText(items){
-  const parts=items.map(it=>daLower[it.product]);
-  return 'Система покрытия GRANT2K: '+parts.join(' + ');
-}
-async function copyText(text){
-  try{await navigator.clipboard.writeText(text);return true}catch{}
-  const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0;left:0';(document.querySelector('dialog[open]')||document.body).append(t);t.select();
-  let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();return ok;
-}
-async function shareSystem(items,ans,btn){
-  const url=sysLink(items,ans||{}),text=sysShareText(items);
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Система покрытия GRANT2K',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  const ok=await copyText(url);if(!btn)return;
-  const label=btn.dataset.label||btn.textContent;btn.dataset.label=label;
-  btn.textContent=ok?'Ссылка скопирована':'Не удалось скопировать';
-  if(ok){const icon=document.createElement('span');icon.className='icon-check';icon.setAttribute('aria-hidden','true');btn.prepend(icon, ' ')}
-  btn.classList.add('is-done');
-  clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=label;btn.classList.remove('is-done')},3000);
-}
-// разбор ссылки: s — товары через «-», старый суффикс после точки игнорируется; a — ответы подбора (значения различимы, поэтому порядок не важен)
-function parseSystemLink(){
-  const m=location.search.match(/[?&]s=([^&]*)/);if(!m)return null;
-  const dec=v=>{try{return decodeURIComponent(v)}catch{return null}};
-  const items=[];let broken=!m[1];
-  for(const part of m[1].split('-')){
-    const pid=dec(part.split('.')[0]);
-    if(!pid||!products.some(p=>p.id===pid)){broken=true;break}
-    const it={product:pid};
-    items.push(it);
-  }
-  if(!items.length||items.length>2)broken=true;
-  const ans={},am=location.search.match(/[?&]a=([^&]*)/);
-  if(am)for(const v of am[1].split('.').map(dec)){
-    if(!v)continue;const key=['steel','zinc','concrete','wood'].includes(v)?'material':['home','tech','equipment'].includes(v)?'object':['inside','outside'].includes(v)?'location':['gloss','satin','hammer'].includes(v)?'finish':['222','mat'].includes(v)?'variant':null;
-    if(key)ans[key]=v;
-  }
-  return {broken,items:broken?[]:items,answers:ans};
-}
-function stripLinkParams(){const u=new URL(location.href);u.searchParams.delete('s');u.searchParams.delete('a');window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash)}
-function qzLinkHead(){
-  $('#quiz-progress').textContent='Вам отправили систему покрытия';$('#quiz-bar').innerHTML='';$('#quiz-back-top').hidden=true;
-  $('#quiz').classList.add('qz-sheet','has-result');
-}
-function qzLinkRender(){
-  const L=qzLink,body=$('#quiz-body');body.onclick=null;quizStep='link';qzLinkHead();
-  if(L.broken){
-    body.innerHTML=`<span class="qz-badge">По ссылке</span><h2 id="quiz-title" tabindex="-1">Ссылка устарела или повреждена</h2><p class="qz-sub">Систему по этой ссылке открыть не получилось. Подберите покрытие заново — это займёт минуту.</p><div class="qz-foot qz-actions"><button type="button" class="btn qz-link-quiz">Подобрать покрытие</button></div>`;
-  }else{
-    const ids=L.items.map(it=>it.product),finIt=L.items.find(it=>it.product!=='211')||null,fin=finIt?.product||null;
-    const a=L.answers,title=a.material?'Система покрытия для '+(qzMatGen[a.material]||'вашей задачи'):'Система покрытия';
-    body.innerHTML=`<span class="qz-badge">По ссылке</span><h2 id="quiz-title" tabindex="-1">${esc(title).replace(/(^|\s)(и|для|в|на|с|по)\s/g,'$1$2&nbsp;')}</h2>
-      ${systemSteps(ids,'link')}
-      <div class="qz-foot qz-actions"><div class="qz-act-row"><button type="button" class="btn qz-dealer">${ids.length>1?'Купить комплект':'Купить'}</button><div class="qz-save"${sysOK?'':' hidden'}><button type="button" class="qz-save-btn" aria-pressed="false">В избранное</button></div></div><p class="qz-saved" aria-live="polite"></p><p class="qz-link-note">Без регистрации: избранное хранится в этом браузере</p></div>`;
-    $('.qz-dealer',body).onclick=()=>goBuy(ids,{...a});
-    $('.qz-save-btn',body).onclick=()=>{const items=qzLinkItems();if(sysExists(items)){openMySystems();return}const r=sysSave({items,answers:{...a}},'link');qzLinkSave(r==='saved'||r==='exists'?'':r)};
-    $$('[data-link-product]',body).forEach(b=>b.onclick=()=>{const id=b.dataset.linkProduct;$('#quiz').close();openProduct(id)});
-    qzLinkSave();
-  }
-  const q=$('.qz-link-quiz',body);if(q)q.onclick=()=>{qzLink=null;stripLinkParams();answers={};history=[];quizStep='material';quizPreset=null;quizReset();startAttempt();renderQuiz()};
-  $('#quiz-title').focus({preventScroll:true});body.scrollTop=0;
-}
-function qzLinkItems(){return qzLink.items}
-function qzLinkSave(msg){
-  const body=$('#quiz-body'),b=$('.qz-save-btn',body),note=$('.qz-saved',body);if(!b||!qzLink||qzLink.broken)return;
-  const saved=sysExists(qzLinkItems());
-  b.innerHTML=favLabel(saved);b.setAttribute('aria-pressed',String(saved));b.classList.toggle('is-saved',saved);
-  note.innerHTML=favNote(msg,saved,'qz-ms');
-  const ms=$('.qz-ms',note);if(ms)ms.onclick=()=>openMySystems();
-}
-function openSystemFromLink(){
-  const L=parseSystemLink();if(!L)return;
-  qzLink=L;answers={...L.answers};history=[];quizPreset=null;quizChoice=null;qzOrigin=null;qzAsking=null;
-  qzLinkRender();if(!$('#quiz').open)openDialog($('#quiz'));qzLinkRender();
-}
-// случай В: открыл сохранённую систему, изменил состав — перед закрытием или сохранением спросить
-function qzChanged(){return !!qzOrigin&&!qzAsking&&quizStep==='result'&&sysSig(sysFromQuiz().items)!==sysSig(qzOrigin.items)}
-function qzDiff(oldItems,newItems){
-  const describe=items=>items.map(it=>qzName(it.product)).join(' + ');
-  return {lead:'Вы изменили состав системы.',previous:describe(oldItems),next:describe(newItems)};
-}
-function qzAsk(trigger){
-  const body=$('#quiz-body'),sys=sysFromQuiz(),sig=sysSig(sys.items);qzAsking=trigger;
-  const other=sysVisible().find(x=>x.id!==qzOrigin.id&&sysSig(x.items)===sig);
-  const d=qzDiff(qzOrigin.items,sys.items);
-  $('#quiz-progress').textContent='Избранное';$('#quiz-bar').innerHTML='';$('#quiz-back-top').hidden=true;
-  body.onclick=null;
-  body.innerHTML=`<h2 id="quiz-title" tabindex="-1">${other?'Такая система уже в избранном':'Обновить избранное?'}</h2><p class="qz-sub">${esc(d.lead)}</p>
-    <div class="qz-ask-diff"><div><p class="qz-ask-names">${esc(d.previous)} <span class="icon-arrow" aria-hidden="true"></span> ${esc(d.next)}</p></div></div>
-    <div class="qz-foot qz-actions qz-ask-acts">${other?`<button type="button" class="btn qz-ask-open">Открыть её</button><button type="button" class="qz-share qz-ask-skip">Не сохранять</button>`:`<div class="qz-act-row"><button type="button" class="btn qz-ask-update">Обновить в избранном</button><button type="button" class="qz-share qz-ask-new">Добавить как новую</button></div><button type="button" class="text-link qz-ask-skip">Не сохранять</button><p class="qz-link-note">Избранное хранится только в этом браузере</p>`}</div>`;
-  const done=()=>{qzAsking=null;if(trigger==='close'){qzOrigin=null;$('#quiz').close()}else renderQuiz()};
-  const u=$('.qz-ask-update',body);if(u)u.onclick=()=>{const list=sysRead(),i=list.findIndex(x=>x.id===qzOrigin.id);
-    if(i>=0){list[i]={...list[i],items:sys.items,answers:sys.answers,savedAt:new Date().toISOString()};if(sysWrite(list)){qzOrigin={id:list[i].id,items:sys.items.map(it=>({...it}))};sysChanged();sysPulse()}}else{sysSave(sys,'quiz')}
-    done()};
-  const n=$('.qz-ask-new',body);if(n)n.onclick=()=>{const r=sysSave(sys,'quiz');if(r==='saved'){const rec=sysVisible().find(x=>sysSig(x.items)===sig);qzOrigin=rec?{id:rec.id,items:rec.items.map(it=>({...it}))}:null}done()};
-  const o=$('.qz-ask-open',body);if(o)o.onclick=()=>{qzAsking=null;msOpen(other)};
-  $('.qz-ask-skip',body).onclick=()=>{if(trigger==='close'){qzAsking=null;qzOrigin=null;$('#quiz').close()}else{qzAsking=null;qzOrigin=null;renderQuiz()}};
-  $('#quiz-title').focus({preventScroll:true});body.scrollTop=0;
-}
-(()=>{const q=$('#quiz');
-  // Кнопка закрытия, Esc и щелчок мимо окна при изменённой системе сначала задают вопрос
-  $('.modal-close',q).onclick=()=>{if(qzChanged()){qzAsk('close');return}q.close()};
-  q.addEventListener('cancel',e=>{if(qzChanged()){e.preventDefault();qzAsk('close')}});
-  q.addEventListener('click',e=>{if(e.target!==q||!qzChanged())return;const r=q.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){e.stopImmediatePropagation();qzAsk('close')}},true);
-  q.addEventListener('close',()=>{qzAsking=null;if(qzLink){qzLink=null;stripLinkParams();q.classList.remove('qz-sheet','has-result')}});
-})();
-
 // Claude, шаг 17: общие нижние листы на телефоне (ТЗ 9) — «ручка» со свайпом вниз и закрытие кнопкой «Назад» браузера
 // Шаг 18: запись в историю — только при открытии по нажатию (Safari при «Назад» пропускает записи без действия пользователя);
 // у записи глубина, «Назад» закрывает листы глубже текущей записи — без счётчиков, которые могут разойтись с историей
 (()=>{
   const phone=()=>!tabletLayout.matches;
   const stack=[];
-  const isSheet=d=>d.id!=='quiz'||d.classList.contains('qz-sheet');
   const depthNow=()=>window.history.state?.sheetDepth||0;
-  ['#product-dialog','#quiz','#dealer-ask','#my-systems'].forEach(sel=>{
+  ['#product-dialog','#dealer-ask'].forEach(sel=>{
     const d=$(sel);if(!d)return;
     let h=d.querySelector('.pd-handle');
     if(!h){h=document.createElement('div');h.className='sheet-handle';h.setAttribute('aria-hidden','true');h.innerHTML='<span></span>';d.prepend(h)}
@@ -1680,7 +1281,7 @@ function qzAsk(trigger){
       d._depth=0;
     });
     let y0=null;
-    h.addEventListener('pointerdown',e=>{if(!phone()||!isSheet(d))return;y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch{}d.style.transition='none'});
+    h.addEventListener('pointerdown',e=>{if(!phone())return;y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch{}d.style.transition='none'});
     h.addEventListener('pointermove',e=>{if(y0==null)return;d.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
     const end=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;d.style.transition='';if(dy>80)d.close();else d.style.transform=''};
     h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
@@ -1689,13 +1290,10 @@ function qzAsk(trigger){
     const depth=depthNow();
     for(const d of [...stack].reverse()){
       if(d._depth<=depth||!d.open)continue;
-      // случай В: изменённая система — сначала вопрос, лист остаётся открытым
-      if(d.id==='quiz'&&qzChanged()){window.history.pushState({...(window.history.state||{}),sheet:d.id,sheetDepth:d._depth},'');qzAsk('close');return}
       stack.splice(stack.lastIndexOf(d),1);d._depth=0;d.close();
     }
   });
 })();
-if(/[?&]s=/.test(location.search))openSystemFromLink();
 
 function showContactForm(partnership = false){$('#info-body').innerHTML=`<h2 id="info-title">${partnership ? 'Заявка на сотрудничество' : 'Заказать звонок'}</h2><p>Демонстрация формы. Введённые данные не сохраняются и не отправляются.</p><form class="form" id="callback-form"><label>Телефон<input name="phone" type="tel" required autocomplete="off" placeholder="+7 ___ ___-__-__" inputmode="tel" pattern="[+0-9 \\(\\)\\-]{10,24}"></label>${partnership ? '' : '<label>Имя <span class="note">Необязательно</span><input name="name" autocomplete="off"></label>'}<label>Комментарий <span class="note">Необязательно</span><textarea name="comment"></textarea></label><button class="btn" type="submit">Проверить форму</button></form><div id="form-result" role="status"></div>`;$('#callback-form').onsubmit=e=>{e.preventDefault();$('#form-result').className='message';$('#form-result').textContent='Демонстрация завершена. Заявка не отправлена. Для связи позвоните: 8-800-101-52-39.';e.target.reset()};openDialog($('#info'))};
 if($('#callback'))$('#callback').onclick = () => showContactForm();
@@ -1760,8 +1358,6 @@ function observeLandingViews() {
 }
 catalogServices.init();
 
-// Pure matrix function is exposed for repeatable local verification, without network requests.
-window.grantPrototype={result,products,quizOptions};
 
 (() => {
   const grid = document.querySelector('#loyalty .ly-grid'), count = document.querySelector('#ly-count');

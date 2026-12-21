@@ -551,7 +551,7 @@ body:has(#product-detail, dialog[open]) .back-top {
     gap: var(--space-8);
   }
   #product-dialog .cd-buy>.cd-purchase {
-    grid-column: 1;
+    grid-column: 1/-1;
     grid-row: 1;
     min-width: 0;
     width: 100%;
