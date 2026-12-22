@@ -74,7 +74,7 @@
 #loyalty .ly-card h3{color:var(--white)}
 #loyalty .ly-card ul{border-color:color-mix(in srgb,var(--white) 18%,transparent)}
 @media(max-width:600px){#loyalty.ly{padding-block:48px}}
-#loyalty .ly-card{position:relative;overflow:hidden;border-top:0;padding-top:calc(var(--space-24) + 14px)}
+#loyalty .ly-card{position:relative;overflow:hidden;border-top:0;padding:calc(var(--card-space) + 14px) var(--card-space) var(--card-space)}
 #loyalty .ly-card:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background-size:200% 100%;animation:ly-shine 4s linear infinite}
 #loyalty .ly-silver:before{background-image:linear-gradient(100deg,#9ea2a8,#b4b8be 35%,#e4e6e9 50%,#b4b8be 65%,#9ea2a8)}
 #loyalty .ly-gold:before{background-image:linear-gradient(100deg,#9a6f12,#e0b23a 18%,#fff3b8 26%,#d9a92b 34%,#9a6f12 50%,#e0b23a 68%,#fff3b8 76%,#d9a92b 84%,#9a6f12)}
@@ -130,3 +130,39 @@
 .obx-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}
 #obx-pos{color:var(--muted)}
 @media(max-width:800px){.obx .obx-card{grid-template-columns:1fr}.obx .obx-photo{height:auto;aspect-ratio:4/3}.obx-body{padding:var(--space-24);min-height:390px}.obx-thumbs{display:none}}
+
+/* Сетка разделов после первого экрана */
+#main {
+  --card-space: var(--space-24);
+  --intro-space: var(--space-32);
+}
+@media (max-width: 700px) {
+  #main {
+    --card-space: var(--space-16);
+    --intro-space: var(--space-24);
+  }
+}
+#calc h2, #loyalty h2, #buy h2 {
+  font-size: clamp(var(--text-28), 3.2vw, var(--text-44));
+  line-height: 1.15;
+}
+#calc h2, #buy h2, #loyalty .ly-lead { margin-bottom: var(--intro-space); }
+#catalog { padding-bottom: 0; }
+#catalog > .wrap { padding-inline: var(--page-gutter); }
+#catalog-grid, #calc .calc-grid, #loyalty .ly-grid, #buy .bx-grid, #tech .tc-card {
+  gap: var(--card-space);
+}
+#catalog .pc .pc-body, #calc .calc-card, #tech .tc-card,
+#buy .bx-body, #buy .bx-card:not(.bx-main), #objects .obx-body {
+  padding: var(--card-space);
+}
+#applications .app-num, #calc-out strong, #benefits .bnf-big {
+  font-family: Unbounded, Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -.03em;
+}
+/* Оставляем диапазон температур целиком внутри карточки. */
+@container (width <= 460px) {
+  #benefits .bnf-grid { grid-template-columns: minmax(0, 1fr); }
+  #benefits .bnf-num .bnf-big { font-size: var(--text-28); }
+}
