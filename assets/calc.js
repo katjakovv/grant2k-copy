@@ -19,7 +19,10 @@
   const fromRange = v => Math.round(Math.pow(MAX, v / 1000));
   const toRange = a => Math.round(1000 * Math.log(a) / Math.log(MAX));
   const num = v => v.toLocaleString('ru-RU', {maximumFractionDigits: 1});
+  // Текст в закрытом поле переносится, выбор остаётся в нативном select.
+  const systemLabel = q('.calc-system-value');
   function drawLayers() {
+    if (systemLabel) systemLabel.textContent = sys.selectedOptions[0].text;
     layers.innerHTML = S[sys.value].map(([k, n]) => `<label>Слоёв: ${M[k].name}<select data-m="${k}">${(M[k].total ? [2, 3] : [1, 2, 3]).map(i => `<option${i === n ? ' selected' : ''}>${i}</option>`).join('')}</select></label>`).join('');
   }
   function calc() {

@@ -31,7 +31,7 @@
 @media(max-width:1000px){.bx-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.bx-card.bx-main{grid-template-columns:1fr}.bx-photo{height:190px;min-height:0}.bx-body{padding:var(--space-24)}}
 .calc h2{margin:0 0 24px}
-.calc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-24);align-items:start}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-24);align-items:stretch}
 .calc-card{background:var(--white);border-radius:18px;padding:var(--space-32);display:grid;gap:20px}
 .calc label{display:grid;gap:8px;font-weight:600}
 .calc-area{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:16px;align-items:center}
@@ -103,7 +103,7 @@
 #tech .tc-body textarea::placeholder{color:var(--on-dark-text)}
 #tech .tc-body textarea:focus{border-color:var(--orange);outline:0}
 .ly-nav{display:none}
-@media(max-width:800px){#loyalty .ly-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-12);scrollbar-width:none}#loyalty .ly-grid::-webkit-scrollbar{display:none}#loyalty .ly-card{flex:0 0 86%;scroll-snap-align:start}#loyalty .ly-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}#loyalty .ly-nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#loyalty .ly-nav button:disabled{opacity:.35;cursor:default}}
+@media(max-width:967px){#loyalty .ly-grid{grid-template-columns:none;grid-auto-columns:86%;grid-auto-flow:column;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--space-12);scrollbar-width:none}#loyalty .ly-grid::-webkit-scrollbar{display:none}#loyalty .ly-card{scroll-snap-align:start}#loyalty .ly-nav{display:flex;align-items:center;gap:var(--space-12);margin-top:var(--space-16)}#loyalty .ly-nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}#loyalty .ly-nav button:disabled{opacity:.35;cursor:default}}
 #buy .bx-ask strong{color:var(--orange-strong)}
 #tech.tc{padding-block:0}
 #calc.calc{padding-bottom:48px}
@@ -165,4 +165,86 @@
 @container (width <= 460px) {
   #benefits .bnf-grid { grid-template-columns: minmax(0, 1fr); }
   #benefits .bnf-num .bnf-big { font-size: var(--text-28); }
+}
+
+/* Верхний интервал уже задан нижним полем «Применения». */
+#calc.calc { padding-top: 0; }
+#calc .calc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+#calc .calc-area { margin-top: calc(-1 * var(--space-8)); }
+#calc-request { margin-top: auto; }
+.calc-system-field { position: relative; min-width: 0; }
+.calc-system-value:empty { display: none; }
+.calc-system-value:not(:empty) {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  line-height: 1.35;
+}
+.calc-system-value:not(:empty)::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: calc(50% - 6px);
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.calc-system-value:not(:empty) + select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.calc-system-field:focus-within {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Три колонки по 288 px плюс два зазора и поля страницы. */
+#loyalty .ly-disc, #loyalty .ly-how { min-height: 0; }
+#loyalty .ly-card ul { align-content: start; }
+@supports (grid-template-rows: subgrid) {
+  #loyalty .ly-grid { row-gap: 0; }
+  #loyalty .ly-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* Раскладка ссылок зависит от свободной ширины внутри карточки. */
+#buy .bx-markets {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  margin-top: var(--space-16);
+  gap: var(--space-12);
+}
+#buy .bx-markets a {
+  width: 100%;
+  padding: 12px;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#buy .bx-markets a:is(:hover, :focus-visible) {
+  border-color: var(--orange);
+  background: var(--surface-selected);
+}
+#buy .bx-markets a:hover span { color: var(--ink); }
+#buy .bx-markets .icon-arrow { flex: none; color: var(--orange-strong); }
+#buy .bx-markets img { width: 36px; height: 36px; }
+@media (max-width: 360px) {
+  #buy .bx-markets a { font-size: var(--text-15); gap: 8px; padding: 10px; }
 }
